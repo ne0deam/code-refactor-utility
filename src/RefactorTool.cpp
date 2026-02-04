@@ -4,11 +4,34 @@
 #include "clang/Rewrite/Core/Rewriter.h"
 #include "clang/Tooling/Refactoring.h"
 #include "clang/Tooling/Tooling.h"
+#include "llvm/Support/FileSystem.h"
+#include "llvm/Support/raw_ostream.h"
 #include <unordered_set>
 
 using namespace clang;
 using namespace clang::ast_matchers;
 using namespace clang::tooling;
+
+namespace {
+void appendChangesToFile(const SourceManager &SM, const RewriteBuffer &Buffer) {
+    if (ChangesOutputPath.empty()) {
+        return;
+    }
+
+    std::error_code EC;
+    llvm::raw_fd_ostream Output(ChangesOutputPath, EC, llvm::sys::fs::OF_Append);
+    if (EC) {
+        llvm::errs() << "Failed to open changes output file " << ChangesOutputPath << ": " << EC.message() << "\n";
+        return;
+    }
+
+    if (const auto *Entry = SM.getFileEntryForID(SM.getMainFileID())) {
+        Output << "==== " << Entry->getName() << " ====\n";
+    }
+    Buffer.write(Output);
+    Output << "\n";
+}
+}  // namespace
 
 // Метод run вызывается для каждого совпадения с матчем.
 // Мы проверяем тип совпадения по bind-именам и применяем рефакторинг.
@@ -161,6 +184,10 @@ bool CodeRefactorAction::BeginSourceFileAction(CompilerInstance &CI) {
 
 void CodeRefactorAction::EndSourceFileAction() {
     // Применяем изменения в файле.
+    if (const auto *Buffer =
+            RewriterForCodeRefactor.getRewriteBufferFor(RewriterForCodeRefactor.getSourceMgr().getMainFileID())) {
+        appendChangesToFile(RewriterForCodeRefactor.getSourceMgr(), *Buffer);
+    }
     if (RewriterForCodeRefactor.overwriteChangedFiles()) {
         llvm::errs() << "Error applying changes to files.\n";
     }

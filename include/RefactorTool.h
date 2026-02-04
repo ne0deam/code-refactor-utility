@@ -3,7 +3,10 @@
 #include "clang/Rewrite/Core/Rewriter.h"
 #include "clang/Tooling/Refactoring.h"
 #include "clang/Tooling/Tooling.h"
+#include "llvm/Support/CommandLine.h"
 #include <unordered_set>
+
+extern llvm::cl::opt<std::string> ChangesOutputPath;
 
 class RefactorHandler : public clang::ast_matchers::MatchFinder::MatchCallback {
 public:

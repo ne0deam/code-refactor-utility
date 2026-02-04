@@ -11,9 +11,17 @@ REF_FILES=("$TEST_DATA_FLDR/test1_ref.cpp" "$TEST_DATA_FLDR/test2_ref.cpp" "$TES
 # Путь к утилите студента
 TOOL="./build/refactor_tool"
 
+# Опциональные проверки
+ASAN_TOOL="${ASAN_TOOL:-}"
+RUN_PERF="${RUN_PERF:-0}"
+PERF_TOOL="${PERF_TOOL:-perf}"
+PERF_TARGET="${PERF_TARGET:-$TOOL}"
+PERF_OUTPUT_FILE="${PERF_OUTPUT_FILE:-}"
+
 # Массивы для хранения результатов
 declare -a TEST_RESULTS
 declare -a TEST_DETAILS
+declare -a EXTRA_RESULTS
 
 # Проверяем, существует ли утилита
 if [ ! -f "$TOOL" ]; then
