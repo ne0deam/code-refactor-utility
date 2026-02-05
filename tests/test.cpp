@@ -6,9 +6,19 @@
 #include <gtest/gtest.h>
 #include <string>
 
+#include "llvm/Support/CommandLine.h"
+
 using namespace clang;
 using namespace clang::ast_matchers;
 using namespace clang::tooling;
+
+// Определяем глобальную опцию, чтобы удовлетворить extern из RefactorTool.h
+llvm::cl::opt<std::string> ChangesOutputPath(
+    "changes-output",
+    llvm::cl::desc("Write rewritten file contents to a separate file"),
+    llvm::cl::value_desc("path"),
+    llvm::cl::init("")
+);
 
 std::string applyRefactorings(const std::string &Code) {
     class TestAction : public clang::ASTFrontendAction {

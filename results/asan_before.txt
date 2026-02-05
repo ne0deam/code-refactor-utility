@@ -1,0 +1,13 @@
+
+=================================================================
+==37460==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 1024 byte(s) in 1 object(s) allocated from:
+    #0 0x5b5174f59058 in malloc (/tmp/leak_before+0xd0058) (BuildId: 1681f6e6c5ecb6ea88bdef62eed482d02fb0ea37)
+    #1 0x5b5174f9eebd in Derived::Derived() /tmp/leak_before.cpp:9:25
+    #2 0x5b5174f9ee37 in main /tmp/leak_before.cpp:14:19
+    #3 0x750ad6254577  (/lib/x86_64-linux-gnu/libc.so.6+0x2a577) (BuildId: ae7440bbdce614e0e79280c3b2e45b1df44e639c)
+    #4 0x750ad625463a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a63a) (BuildId: ae7440bbdce614e0e79280c3b2e45b1df44e639c)
+    #5 0x5b5174eb5364 in _start (/tmp/leak_before+0x2c364) (BuildId: 1681f6e6c5ecb6ea88bdef62eed482d02fb0ea37)
+
+SUMMARY: AddressSanitizer: 1024 byte(s) leaked in 1 allocation(s).

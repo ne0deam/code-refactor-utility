@@ -13,10 +13,8 @@ using namespace clang::ast_matchers;
 using namespace clang::tooling;
 
 namespace {
-void appendChangesToFile(const SourceManager &SM, const RewriteBuffer &Buffer) {
-    if (ChangesOutputPath.empty()) {
-        return;
-    }
+void appendChangesToFile(const clang::SourceManager &SM, clang::Rewriter &R) {
+    if (ChangesOutputPath.empty()) return;
 
     std::error_code EC;
     llvm::raw_fd_ostream Output(ChangesOutputPath, EC, llvm::sys::fs::OF_Append);
@@ -25,13 +23,17 @@ void appendChangesToFile(const SourceManager &SM, const RewriteBuffer &Buffer) {
         return;
     }
 
-    if (const auto *Entry = SM.getFileEntryForID(SM.getMainFileID())) {
-        Output << "==== " << Entry->getName() << " ====\n";
-    }
-    Buffer.write(Output);
+    const clang::FileID FID = SM.getMainFileID();
+    clang::SourceLocation Loc = SM.getLocForStartOfFile(FID);
+    llvm::StringRef FileName = SM.getFilename(Loc);
+
+    Output << "==== " << (FileName.empty() ? "<unknown file>" : FileName) << " ====\n";
+
+    // Важное: getEditBuffer всегда доступен и возвращает объект, который умеет write().
+    R.getEditBuffer(FID).write(Output);
     Output << "\n";
 }
-}  // namespace
+} // namespace
 
 // Метод run вызывается для каждого совпадения с матчем.
 // Мы проверяем тип совпадения по bind-именам и применяем рефакторинг.
@@ -184,10 +186,7 @@ bool CodeRefactorAction::BeginSourceFileAction(CompilerInstance &CI) {
 
 void CodeRefactorAction::EndSourceFileAction() {
     // Применяем изменения в файле.
-    if (const auto *Buffer =
-            RewriterForCodeRefactor.getRewriteBufferFor(RewriterForCodeRefactor.getSourceMgr().getMainFileID())) {
-        appendChangesToFile(RewriterForCodeRefactor.getSourceMgr(), *Buffer);
-    }
+    appendChangesToFile(RewriterForCodeRefactor.getSourceMgr(), RewriterForCodeRefactor);
     if (RewriterForCodeRefactor.overwriteChangedFiles()) {
         llvm::errs() << "Error applying changes to files.\n";
     }
